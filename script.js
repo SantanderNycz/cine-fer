@@ -1,6 +1,23 @@
 // Ano no footer
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// Nomes dos filmes nos cartazes (lidos do catálogo em movies.js):
+// etiqueta que aparece ao passar o mouse / focar, com o título real.
+const CATALOG = typeof MOVIES !== "undefined" ? MOVIES : null;
+if (CATALOG) {
+  document.querySelectorAll(".poster-hit").forEach((a) => {
+    const id = new URL(a.href, location.href).searchParams.get("id");
+    const movie = CATALOG[id];
+    const name = movie && movie.title;
+    if (!name) return;
+    a.setAttribute("aria-label", "Assistir " + name);
+    const label = document.createElement("span");
+    label.className = "poster-label";
+    label.textContent = name;
+    a.appendChild(label);
+  });
+}
+
 // Remove splash do DOM após a animação de fade out (fallback CSS)
 const splash = document.getElementById("splash");
 if (splash) {

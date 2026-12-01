@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cine Fer</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon">
 </head>
 
 <body>
@@ -24,7 +24,10 @@
 
   <!-- Main / Sala de cinema (foto de fundo + player na zona transparente) -->
   <main class="hall">
-    <a href="index.html" id="back-btn">&larr; Voltar aos cartazes</a>
+    <div class="hall-controls">
+      <a href="index.html" id="back-btn">&larr; Voltar aos cartazes</a>
+      <button type="button" id="lights-btn" aria-pressed="false">🌙 Apagar as luzes</button>
+    </div>
     <h2 id="movie-title" class="movie-title"></h2>
 
     <div class="hall-photo">
@@ -43,6 +46,7 @@
 
   <script src="movies.js"></script>
   <script src="player.js"></script>
+  <script src="transition.js"></script>
 </body>
 
 </html>

@@ -4,6 +4,24 @@ document.getElementById("year").textContent = new Date().getFullYear();
 const video = document.getElementById("player");
 const titleEl = document.getElementById("movie-title");
 
+// ── "Apagar as luzes": escurece a sala e acende o brilho da tela ──
+const lightsBtn = document.getElementById("lights-btn");
+if (lightsBtn) {
+  const setLights = (off) => {
+    document.body.classList.toggle("lights-off", off);
+    lightsBtn.textContent = off ? "💡 Acender as luzes" : "🌙 Apagar as luzes";
+    lightsBtn.setAttribute("aria-pressed", String(off));
+  };
+  lightsBtn.addEventListener("click", () =>
+    setLights(!document.body.classList.contains("lights-off")),
+  );
+  // Automático para vídeo local (<video>); iframes (Drive/YouTube) usam o botão.
+  if (video && video.tagName === "VIDEO") {
+    video.addEventListener("play", () => setLights(true));
+    video.addEventListener("pause", () => setLights(false));
+  }
+}
+
 // Lê o id do filme na URL (player.html?id=filme1)
 const id = new URLSearchParams(location.search).get("id");
 const movie = MOVIES[id];

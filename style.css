@@ -144,7 +144,7 @@ html.curtain-webgl #splash { animation: none; }
 html.curtain-webgl #splash p {
   animation: none;
   opacity: 0;
-  z-index: 5;
+  z-index: 1; /* atrás do canvas (z-index 3): a cortina revela o texto ao abrir */
 }
 
 /* ── Header ── */
@@ -444,8 +444,10 @@ main.hall {
 
 /* Título do filme na página do player */
 .movie-title {
-  font-family: "Bungee Shade", "Arial Black", sans-serif;
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
+  font-weight: 500;
   font-size: clamp(1.2rem, 4vw, 1.8rem);
+  letter-spacing: 0.01em;
   color: var(--accent);
   text-align: center;
 }
@@ -454,24 +456,49 @@ main.hall {
   text-decoration: none;
 }
 
-/* Botão voltar */
-#back-btn {
-  align-self: flex-start;
-  background: none;
-  border: 1px solid var(--border);
-  color: #b3b3b3;
-  font-family: Helvetica, Arial, sans-serif;
-  font-size: 0.85rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
+/* ── Botões modernos (voltar / luzes) ── */
+#back-btn,
+#lights-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: linear-gradient(180deg, rgba(40, 40, 46, 0.9), rgba(20, 20, 24, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #eaeaea;
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
   cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    border-color 0.18s ease, background 0.18s ease;
 }
-#back-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+#back-btn:hover,
+#lights-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 210, 140, 0.55);
+  background: linear-gradient(180deg, rgba(52, 48, 40, 0.95), rgba(28, 25, 20, 0.95));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(255, 200, 100, 0.2);
+}
+#back-btn:active,
+#lights-btn:active {
+  transform: translateY(0);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5) inset;
+}
+#back-btn:focus-visible,
+#lights-btn:focus-visible {
+  outline: 2px solid rgba(255, 210, 140, 0.8);
+  outline-offset: 2px;
 }
 
 /* ── Hint text ── */
@@ -568,9 +595,9 @@ body.leaving {
   padding: 0.32rem 0.75rem;
   background: rgba(10, 8, 6, 0.92);
   color: var(--text);
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1.2;
   white-space: nowrap;
@@ -593,22 +620,6 @@ body.leaving {
   flex-wrap: wrap;
   gap: 0.6rem;
 }
-#lights-btn {
-  background: none;
-  border: 1px solid var(--border);
-  color: #b3b3b3;
-  font-family: Helvetica, Arial, sans-serif;
-  font-size: 0.85rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
-}
-#lights-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
 /* A tela fica acima do escurecimento e ganha brilho (bias light) */
 .screen-slot {
   z-index: 2;
@@ -648,4 +659,70 @@ body.lights-off .movie-title {
   .screen-slot,
   header,
   footer { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Placas direcionais 3D (WC / Pipocas & Bebidas)
+   Setas em relevo fixadas nas laterais da sala.
+   ═══════════════════════════════════════════════════════════ */
+.hall-sign {
+  position: fixed;
+  top: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.3rem;
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2a1c05;
+  background: linear-gradient(160deg, #ffe08a 0%, #f4bf4e 45%, #d99a28 100%);
+  /* relevo: bisel claro em cima, sombra escura embaixo + "espessura" 3D */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 -2px 0 rgba(120, 72, 0, 0.5) inset,
+    4px 5px 0 #8a5a12,
+    7px 9px 0 #5e3c0a,
+    10px 16px 26px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+.hall-sign-arrow {
+  font-size: 1.4rem;
+  line-height: 1;
+  filter: drop-shadow(1px 1px 0 rgba(120, 72, 0, 0.6));
+}
+
+/* Esquerda: aponta para a esquerda, inclinada para dentro */
+.hall-sign-left {
+  left: 1.6rem;
+  clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
+  padding-left: 1.8rem;
+  transform: translateY(-50%) perspective(600px) rotateY(24deg);
+}
+.hall-sign-left:hover {
+  transform: translateY(-50%) perspective(600px) rotateY(16deg) scale(1.04);
+}
+
+/* Direita: aponta para a direita, inclinada para dentro */
+.hall-sign-right {
+  right: 1.6rem;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+  padding-right: 1.8rem;
+  transform: translateY(-50%) perspective(600px) rotateY(-24deg);
+}
+.hall-sign-right:hover {
+  transform: translateY(-50%) perspective(600px) rotateY(-16deg) scale(1.04);
+}
+
+/* Em telas estreitas as placas atrapalhariam os cartazes — ocultar */
+@media (max-width: 1100px) {
+  .hall-sign { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hall-sign { transition: none; }
 }

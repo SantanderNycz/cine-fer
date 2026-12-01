@@ -212,8 +212,9 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
       c.mat.uniforms.uResolution.value.set(canvas.width, canvas.height);
     }
 
-    // Texto "acende" com as luzes e sai junto com as cortinas.
-    textEl.style.opacity = (lights * (1 - exit)).toFixed(3);
+    // Texto fica ATRÁS da cortina (z-index menor que o canvas): acende com
+    // as luzes do palco e é revelado conforme as cortinas se abrem.
+    textEl.style.opacity = lights.toFixed(3);
 
     renderer.render(scene, camera);
 

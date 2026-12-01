@@ -673,6 +673,8 @@ body.lights-off .movie-title {
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-decoration: none;
+  color: inherit;
 }
 .hall-sign-left { left: 1.8rem; }
 .hall-sign-right { right: 1.8rem; }

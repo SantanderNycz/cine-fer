@@ -1,10 +1,11 @@
 // ─────────────────────────────────────────────────────────────
-// Cortina de cinema em WebGL (three.js) para o splash do Cine Fer.
-// Dois painéis de veludo com dobras (shader) que se recolhem para
-// as laterais, revelando "Bem-vinda ao Cine Fer".
-// Easing cinematográfico inspirado no cubic-bezier(.22, 1, .36, 1).
-// Fallback (CSS) cuidado em style.css / index.html quando este módulo
-// não roda (sem WebGL, reduced-motion) ou falha ao carregar.
+// Cortina de cinema 3D em WebGL (three.js) para o splash do Cine Fer.
+// Dois painéis de veludo com dobras reais (deslocamento em Z + normais
+// calculadas para iluminação), que se recolhem para as laterais
+// adensando as pregas, revelando "Bem-vinda ao Cine Fer".
+// Câmera em perspectiva para dar profundidade.
+// Fallback (CSS) em style.css/index.html quando este módulo não roda
+// (sem WebGL, reduced-motion) ou falha ao carregar.
 // ─────────────────────────────────────────────────────────────
 
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
@@ -16,7 +17,6 @@ const GSAP_URL = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
   const canvas = document.getElementById("curtain-canvas");
   const textEl = splash && splash.querySelector("p");
 
-  // Só rodamos se o head marcou suporte (WebGL + sem reduced-motion).
   if (!splash || !canvas || !textEl || !root.classList.contains("curtain-webgl")) return;
 
   const finish = () => {
@@ -32,114 +32,133 @@ const GSAP_URL = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
     gsap = gsapMod.gsap || gsapMod.default;
     if (!THREE || !gsap) throw new Error("libs ausentes");
   } catch (e) {
-    // CDN indisponível (ex.: offline / file://): volta para a cortina CSS,
-    // reativando as regras do fallback ao remover a classe.
-    root.classList.remove("curtain-webgl");
+    root.classList.remove("curtain-webgl"); // volta para a cortina CSS
     return;
   }
 
-  // ── Cena ──
+  // ── Renderer / cena / câmera em perspectiva ──
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-  camera.position.z = 2;
 
-  // Shader de veludo: dobras verticais, iluminação de topo e brilho
-  // dourado na junção (que some conforme a cortina abre).
+  const FOV = 32;
+  const dist = 1 / Math.tan((FOV * Math.PI) / 180 / 2); // faz y:[-1,1] preencher a tela
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
+  camera.position.set(0, 0, dist);
+
+  // ── Shaders ──
   const vertex = /* glsl */ `
+    precision highp float;
     varying vec2 vUv;
+    varying vec3 vN;
     uniform float uTime;
     uniform float uOpen;
+    uniform float uAspect;
+    uniform float uFolds;
+    uniform float uAmp;
+    uniform float uSign;   // -1 painel esquerdo, +1 painel direito
+
+    const float TAU = 6.2831853;
+
     void main() {
       vUv = uv;
-      vec3 p = position;
-      // leve respiração/balanço do tecido antes de abrir
-      float sway = sin(uv.y * 5.0 + uTime * 1.2) * 0.012 * (1.0 - uOpen);
-      p.x += sway;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      float t = uv.x;                 // 0 = borda externa, 1 = junção (centro)
+      float y = (uv.y - 0.5) * 2.0;   // -1 base .. +1 topo
+
+      float outerX = uSign * uAspect; // borda externa (lateral da tela)
+      float innerNow = mix(0.0, outerX, uOpen); // junção recua p/ a lateral ao abrir
+      float x = mix(outerX, innerNow, t);
+
+      // Pregas: mais profundas e densas conforme recolhe
+      float phase = t * uFolds * TAU;
+      float amp = uAmp * (0.45 + 0.75 * uOpen);
+      float env = mix(0.78, 1.0, smoothstep(1.0, -1.0, y)); // menos presas no topo
+      float z = sin(phase) * amp * env;
+      z += sin(y * 3.0 + uTime * 1.4) * 0.015 * (1.0 - uOpen); // leve respiração
+
+      // Normal analítica a partir da derivada das pregas
+      float dzdt = cos(phase) * uFolds * TAU * amp * env;
+      float denom = innerNow - outerX;
+      denom = sign(denom) * max(abs(denom), 0.25);
+      float dzdx = dzdt / denom;
+      vN = normalize(vec3(-dzdx, 0.0, 1.0));
+
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(x, y, z, 1.0);
     }
   `;
 
   const fragment = /* glsl */ `
     precision highp float;
     varying vec2 vUv;
+    varying vec3 vN;
     uniform float uOpen;
-    uniform float uFolds;
-    uniform float uInnerX;      // uv.x da borda interna (junção)
+    uniform float uSign;
     uniform vec3  uDeep;
-    uniform vec3  uShadow;
     uniform vec3  uLit;
     uniform vec3  uGold;
 
     void main() {
-      float w = vUv.x;
-      // pregas verticais
-      float band = sin(w * uFolds * 6.2831853);
-      float shade = pow(0.5 + 0.5 * band, 1.6);          // vales mais escuros
-      float threads = 0.97 + 0.03 * sin(w * uFolds * 60.0); // textura fina de veludo
-      vec3 col = mix(uShadow, uLit, shade) * threads;
-      col = mix(uDeep, col, 0.85);
-      // iluminação vertical: topo mais claro, base mais escura
-      col *= mix(0.68, 1.06, smoothstep(0.0, 0.4, vUv.y));
-      col *= mix(0.55, 1.0, smoothstep(0.0, 0.22, vUv.y));
-      // brilho dourado na junção, some ao abrir
-      float rim = smoothstep(0.05, 0.0, abs(vUv.x - uInnerX)) * (1.0 - uOpen);
+      vec3 N = normalize(vN);
+      // Luz-chave frontal levemente vinda do centro (ilumina a junção)
+      vec3 L = normalize(vec3(-uSign * 0.35, 0.22, 0.9));
+      vec3 V = vec3(0.0, 0.0, 1.0);
+      vec3 H = normalize(L + V);
+
+      float diff = clamp(dot(N, L), 0.0, 1.0);
+      float spec = pow(clamp(dot(N, H), 0.0, 1.0), 10.0); // brilho acetinado do veludo
+      float ambient = 0.26;
+
+      // Cor base: vales escuros -> cristas iluminadas
+      vec3 col = mix(uDeep, uLit, smoothstep(0.08, 0.95, diff));
+      col = col * (ambient + diff * 0.95) + uGold * spec * 0.3;
+
+      // Gradiente vertical: topo mais claro, base mais escura
+      col *= mix(0.58, 1.06, smoothstep(0.0, 0.5, vUv.y));
+
+      // Facho dourado na junção, some ao abrir
+      float rim = smoothstep(0.045, 0.0, abs(vUv.x - 1.0)) * (1.0 - uOpen);
       col += uGold * rim * 0.5;
+
       gl_FragColor = vec4(col, 1.0);
     }
   `;
 
-  const makeMaterial = (innerX) =>
+  const makeMaterial = (sign) =>
     new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
+      side: THREE.DoubleSide, // painel direito inverte o winding ao mapear
       uniforms: {
         uTime: { value: 0 },
         uOpen: { value: 0 },
-        uFolds: { value: 9.0 },
-        uInnerX: { value: innerX },
-        uDeep: { value: new THREE.Color(0x3a0808) },
-        uShadow: { value: new THREE.Color(0x4a0d0d) },
-        uLit: { value: new THREE.Color(0x8e1b1b) },
-        uGold: { value: new THREE.Color(0xc9a24b) },
+        uAspect: { value: 1 },
+        uFolds: { value: 7.0 },
+        uAmp: { value: 0.16 },
+        uSign: { value: sign },
+        uDeep: { value: new THREE.Color(0x2a0606) },
+        uLit: { value: new THREE.Color(0x9e1f1f) },
+        uGold: { value: new THREE.Color(0xd4a84f) },
       },
     });
 
-  const matLeft = makeMaterial(1.0); // junção na direita do painel esquerdo
-  const matRight = makeMaterial(0.0); // junção na esquerda do painel direito
+  const matLeft = makeMaterial(-1);
+  const matRight = makeMaterial(1);
 
-  // Pivôs nas bordas externas: ao escalar X para ~0, o tecido se recolhe.
-  const leftPivot = new THREE.Group();
-  const rightPivot = new THREE.Group();
-  const leftMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 2, 48, 8), matLeft);
-  const rightMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 2, 48, 8), matRight);
-  leftPivot.add(leftMesh);
-  rightPivot.add(rightMesh);
-  scene.add(leftPivot, rightPivot);
+  // Planos unitários — a geometria real é recalculada no vertex shader.
+  const geo = () => new THREE.PlaneGeometry(1, 1, 140, 28);
+  const leftMesh = new THREE.Mesh(geo(), matLeft);
+  const rightMesh = new THREE.Mesh(geo(), matRight);
+  scene.add(leftMesh, rightMesh);
 
   function layout() {
     const w = window.innerWidth;
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
     const aspect = w / h;
-    camera.left = -aspect;
-    camera.right = aspect;
-    camera.top = 1;
-    camera.bottom = -1;
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
-
-    const panelW = aspect * 1.02; // leve sobreposição no centro (sem fresta)
-    leftMesh.geometry.dispose();
-    rightMesh.geometry.dispose();
-    leftMesh.geometry = new THREE.PlaneGeometry(panelW, 2, 48, 8);
-    rightMesh.geometry = new THREE.PlaneGeometry(panelW, 2, 48, 8);
-    // Painel esquerdo: borda externa em -aspect; mesh deslocado p/ direita.
-    leftPivot.position.x = -aspect;
-    leftMesh.position.x = panelW / 2;
-    // Painel direito: espelhado.
-    rightPivot.position.x = aspect;
-    rightMesh.position.x = -panelW / 2;
+    matLeft.uniforms.uAspect.value = aspect;
+    matRight.uniforms.uAspect.value = aspect;
   }
   layout();
   window.addEventListener("resize", layout);
@@ -156,9 +175,9 @@ const GSAP_URL = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
   };
   tick();
 
-  // ── Timeline (GSAP) — mantém a duração ~3.6s do splash original ──
+  // ── Timeline (GSAP) — mantém a duração ~3.6s do splash ──
   const open = { v: 0 };
-  const cinema = "power4.out"; // ~ cubic-bezier(.22, 1, .36, 1)
+  const cinema = "power4.out"; // ≈ cubic-bezier(.22, 1, .36, 1)
   const tl = gsap.timeline({
     onComplete: () => {
       cancelAnimationFrame(raf);
@@ -173,23 +192,17 @@ const GSAP_URL = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
   });
 
   tl
-    // respiro inicial com a cortina fechada
-    .to({}, { duration: 0.4 })
-    // abertura: recolhe os painéis para as laterais
-    .to(leftPivot.scale, { x: 0.06, duration: 1.6, ease: cinema }, "open")
-    .to(rightPivot.scale, { x: 0.06, duration: 1.6, ease: cinema }, "open")
+    .to({}, { duration: 0.5 }) // respiro com a cortina fechada
     .to(open, {
       v: 1,
-      duration: 1.6,
+      duration: 1.7,
       ease: cinema,
       onUpdate: () => {
         matLeft.uniforms.uOpen.value = open.v;
         matRight.uniforms.uOpen.value = open.v;
       },
     }, "open")
-    // texto surge enquanto a cortina abre
     .fromTo(textEl, { opacity: 0, scale: 0.94 },
-      { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, "open+=0.45")
-    // respira com o texto visível
-    .to({}, { duration: 0.8 });
+      { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, "open+=0.5")
+    .to({}, { duration: 0.8 }); // respira com o texto visível
 })();

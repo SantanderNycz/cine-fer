@@ -662,67 +662,97 @@ body.lights-off .movie-title {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Placas direcionais 3D (WC / Pipocas & Bebidas)
-   Setas em relevo fixadas nas laterais da sala.
+   Placas direcionais (WC / Pipocas & Bebidas)
+   Placas de mesmo tamanho, penduradas num suporte (barra + hastes).
    ═══════════════════════════════════════════════════════════ */
 .hall-sign {
   position: fixed;
   top: 50%;
   z-index: 40;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hall-sign-left { left: 1.8rem; }
+.hall-sign-right { right: 1.8rem; }
+
+/* ── Suporte: barra horizontal + duas hastes de metal ── */
+.hall-sign-mount {
+  position: relative;
+  width: 120px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #9a9a9a 0%, #5a5a5a 45%, #2e2e2e 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+/* Tampas/parafusos nas pontas da barra */
+.hall-sign-mount::before,
+.hall-sign-mount::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 5px;
+  height: 20px;
+  background: linear-gradient(90deg, #8f8f8f, #3a3a3a);
+  border-radius: 0 0 2px 2px;
+}
+.hall-sign-mount::before { left: 22px; }
+.hall-sign-mount::after { right: 22px; }
+
+/* ── A placa em si (mesmo tamanho nas duas) ── */
+.hall-sign-plate {
+  position: relative;
+  margin-top: 20px;
+  width: 210px;
+  min-height: 56px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.3rem;
+  padding: 0.7rem 1rem;
   font-family: "Poppins", Helvetica, Arial, sans-serif;
   font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.06em;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-align: center;
   text-transform: uppercase;
   color: #2a1c05;
   background: linear-gradient(160deg, #ffe08a 0%, #f4bf4e 45%, #d99a28 100%);
-  /* relevo: bisel claro em cima, sombra escura embaixo + "espessura" 3D */
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
     0 -2px 0 rgba(120, 72, 0, 0.5) inset,
-    4px 5px 0 #8a5a12,
-    7px 9px 0 #5e3c0a,
-    10px 16px 26px rgba(0, 0, 0, 0.6);
+    3px 4px 0 #8a5a12,
+    5px 7px 0 #5e3c0a,
+    8px 12px 22px rgba(0, 0, 0, 0.55);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
-  transform-style: preserve-3d;
-  transition: transform 0.3s ease, filter 0.3s ease;
+  transition: transform 0.3s ease;
 }
 .hall-sign-arrow {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   line-height: 1;
+  flex: none;
   filter: drop-shadow(1px 1px 0 rgba(120, 72, 0, 0.6));
 }
 
-/* Esquerda: aponta para a esquerda, inclinada para dentro */
-.hall-sign-left {
-  left: 1.6rem;
+/* Ponta da seta recortada em cada lado (mesma largura) */
+.hall-sign-left .hall-sign-plate {
   clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
-  padding-left: 1.8rem;
-  transform: translateY(-50%) perspective(600px) rotateY(24deg);
+  padding-left: 1.6rem;
 }
-.hall-sign-left:hover {
-  transform: translateY(-50%) perspective(600px) rotateY(16deg) scale(1.04);
+.hall-sign-right .hall-sign-plate {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+  padding-right: 1.6rem;
 }
 
-/* Direita: aponta para a direita, inclinada para dentro */
-.hall-sign-right {
-  right: 1.6rem;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
-  padding-right: 1.8rem;
-  transform: translateY(-50%) perspective(600px) rotateY(-24deg);
-}
-.hall-sign-right:hover {
-  transform: translateY(-50%) perspective(600px) rotateY(-16deg) scale(1.04);
-}
+/* Leve balanço ao passar o mouse, como uma placa pendurada */
+.hall-sign-left:hover .hall-sign-plate { transform: rotate(-2deg); }
+.hall-sign-right:hover .hall-sign-plate { transform: rotate(2deg); }
 
 /* Em telas estreitas as placas atrapalhariam os cartazes — ocultar */
 @media (max-width: 1100px) {
   .hall-sign { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hall-sign { transition: none; }
+  .hall-sign-plate { transition: none; }
 }

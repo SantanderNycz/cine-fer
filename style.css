@@ -756,3 +756,72 @@ body.lights-off .movie-title {
 @media (prefers-reduced-motion: reduce) {
   .hall-sign-plate { transition: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Quadro de avisos (aviso.html)
+   ═══════════════════════════════════════════════════════════ */
+main.board-page {
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 1.5rem 1rem;
+}
+
+.notice-board {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.6rem;
+  border-radius: 8px;
+  /* moldura de madeira + fundo de cortiça */
+  background:
+    radial-gradient(circle at 30% 20%, rgba(0, 0, 0, 0.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.06) 0 2px, transparent 3px),
+    linear-gradient(160deg, #c99a5b, #b07f3e);
+  background-size: 16px 16px, 22px 22px, 100% 100%;
+  border: 12px solid #5a3b1e;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.15) inset,
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.notice-head {
+  text-align: center;
+  margin-bottom: 1.2rem;
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3a240f;
+}
+
+.notice-paper {
+  position: relative;
+  margin: 0 auto;
+  max-width: 400px;
+  padding: 2.2rem 1.6rem 1.8rem;
+  background: linear-gradient(180deg, #fffdf5, #f4efdd);
+  color: #2a2420;
+  border-radius: 2px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  transform: rotate(-1.4deg);
+}
+
+.notice-pin {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8d8d, #c21f1f 60%, #7f0f0f);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45);
+}
+
+.notice-text {
+  font-family: "Poppins", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1rem, 3.4vw, 1.25rem);
+  line-height: 1.5;
+  text-align: center;
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cine Fer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-link"><h1 class="logo">Cine Fer</h1></a>
+      <div class="curtain-deco">
+        <span class="curtain curtain-left"></span>
+        <span class="curtain curtain-right"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main / Quadro de avisos -->
+  <main class="board-page">
+    <div class="hall-controls">
+      <a href="index.html" id="back-btn">&larr; Voltar aos cartazes</a>
+    </div>
+
+    <div class="notice-board">
+      <h2 id="notice-title" class="notice-head"></h2>
+      <div class="notice-paper">
+        <span class="notice-pin" aria-hidden="true"></span>
+        <p id="notice-text" class="notice-text"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; <span id="year"></span> Cine Fer &mdash; todos os direitos reservados ao amor da minha vida.</p>
+  </footer>
+
+  <script src="aviso.js"></script>
+  <script src="transition.js"></script>
+</body>
+
+</html>

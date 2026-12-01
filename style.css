@@ -127,6 +127,26 @@ body {
   #splash p { animation: none; opacity: 1; }
 }
 
+/* ── Cortina WebGL (three.js) ── */
+#curtain-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+/* Quando o WebGL está ativo: mostra o canvas, oculta o fallback CSS,
+   e deixa o JS controlar a opacidade do splash e do texto. */
+html.curtain-webgl #curtain-canvas { display: block; }
+html.curtain-webgl .splash-curtain { display: none; }
+html.curtain-webgl #splash { animation: none; }
+html.curtain-webgl #splash p {
+  animation: none;
+  opacity: 0;
+  z-index: 5;
+}
+
 /* ── Header ── */
 header {
   background: var(--surface);
